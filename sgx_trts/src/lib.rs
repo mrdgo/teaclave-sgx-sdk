@@ -26,6 +26,7 @@
 #![feature(core_intrinsics)]
 #![feature(min_specialization)]
 #![feature(negative_impls)]
+#![cfg_attr(feature = "thread", feature(thread_local))]
 #![allow(clippy::missing_safety_doc)]
 #![allow(dead_code)]
 #![allow(non_camel_case_types)]
