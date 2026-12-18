@@ -300,21 +300,21 @@ impl<R: ?Sized + Read> Read for BufReader<R> {
         Ok(nread)
     }
 
-    fn read_buf(&mut self, mut cursor: BorrowedCursor<'_, u8>) -> io::Result<()> {
+    fn sgx_read_buf(&mut self, mut cursor: BorrowedCursor<'_, u8>) -> io::Result<()> {
         // If we don't have any buffered data and we're doing a massive read
         // (larger than our internal buffer), bypass our internal buffer
         // entirely.
         if self.buf.pos() == self.buf.filled() && cursor.capacity() >= self.capacity() {
             self.discard_buffer();
-            return self.inner.read_buf(cursor);
+            return self.inner.sgx_read_buf(cursor);
         }
 
         let prev = cursor.written();
 
         let mut rem = self.fill_buf()?;
-        rem.read_buf(cursor.reborrow())?;
+        rem.sgx_read_buf(cursor.reborrow())?;
 
-        self.consume(cursor.written() - prev); //slice impl of read_buf known to never unfill buf
+        self.consume(cursor.written() - prev); //slice impl of sgx_read_buf known to never unfill buf
 
         Ok(())
     }

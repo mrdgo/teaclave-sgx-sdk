@@ -740,8 +740,8 @@ impl Read for &File {
     }
 
     #[inline]
-    fn read_buf(&mut self, cursor: BorrowedCursor<'_, u8>) -> io::Result<()> {
-        self.inner.read_buf(cursor)
+    fn sgx_read_buf(&mut self, cursor: BorrowedCursor<'_, u8>) -> io::Result<()> {
+        self.inner.sgx_read_buf(cursor)
     }
 
     #[inline]
@@ -796,8 +796,8 @@ impl Read for File {
     fn read_vectored(&mut self, bufs: &mut [IoSliceMut<'_>]) -> io::Result<usize> {
         (&*self).read_vectored(bufs)
     }
-    fn read_buf(&mut self, cursor: BorrowedCursor<'_, u8>) -> io::Result<()> {
-        (&*self).read_buf(cursor)
+    fn sgx_read_buf(&mut self, cursor: BorrowedCursor<'_, u8>) -> io::Result<()> {
+        (&*self).sgx_read_buf(cursor)
     }
     #[inline]
     fn is_read_vectored(&self) -> bool {
@@ -842,8 +842,8 @@ impl Read for Arc<File> {
     fn read_vectored(&mut self, bufs: &mut [IoSliceMut<'_>]) -> io::Result<usize> {
         (&**self).read_vectored(bufs)
     }
-    fn read_buf(&mut self, cursor: BorrowedCursor<'_, u8>) -> io::Result<()> {
-        (&**self).read_buf(cursor)
+    fn sgx_read_buf(&mut self, cursor: BorrowedCursor<'_, u8>) -> io::Result<()> {
+        (&**self).sgx_read_buf(cursor)
     }
     #[inline]
     fn is_read_vectored(&self) -> bool {

@@ -360,8 +360,8 @@ impl Read for ChildStdout {
         self.inner.read(buf)
     }
 
-    fn read_buf(&mut self, buf: BorrowedCursor<'_, u8>) -> io::Result<()> {
-        self.inner.read_buf(buf)
+    fn sgx_read_buf(&mut self, buf: BorrowedCursor<'_, u8>) -> io::Result<()> {
+        self.inner.sgx_read_buf(buf)
     }
 
     fn read_vectored(&mut self, bufs: &mut [IoSliceMut<'_>]) -> io::Result<usize> {
@@ -428,8 +428,8 @@ impl Read for ChildStderr {
         self.inner.read(buf)
     }
 
-    fn read_buf(&mut self, buf: BorrowedCursor<'_, u8>) -> io::Result<()> {
-        self.inner.read_buf(buf)
+    fn sgx_read_buf(&mut self, buf: BorrowedCursor<'_, u8>) -> io::Result<()> {
+        self.inner.sgx_read_buf(buf)
     }
 
     fn read_vectored(&mut self, bufs: &mut [IoSliceMut<'_>]) -> io::Result<usize> {
@@ -2273,12 +2273,6 @@ impl Termination for ! {
     }
 }
 
-impl Termination for Infallible {
-    fn report(self) -> ExitCode {
-        match self {}
-    }
-}
-
 impl Termination for ExitCode {
     #[inline]
     fn report(self) -> ExitCode {
@@ -2292,7 +2286,7 @@ impl<T: Termination, E: fmt::Debug> Termination for Result<T, E> {
             Ok(val) => val.report(),
             Err(err) => {
                 #[cfg(feature = "stdio")]
-                io::attempt_print_to_stderr(format_args_nl!("Error: {err:?}"));
+                io::attempt_print_to_stderr(format_args!("Error: {err:?}\n"));
                 ExitCode::FAILURE
             }
         }

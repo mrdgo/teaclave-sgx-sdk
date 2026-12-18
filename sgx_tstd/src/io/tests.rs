@@ -177,25 +177,25 @@ fn read_exact_slice() {
 }
 
 #[test_case]
-fn read_buf_exact() {
+fn sgx_read_buf_exact() {
     let buf: &mut [_] = &mut [0; 4];
     let mut buf: BorrowedBuf<'_, u8> = buf.into();
 
     let mut c = Cursor::new(&b""[..]);
-    assert_eq!(c.read_buf_exact(buf.unfilled()).unwrap_err().kind(), io::ErrorKind::UnexpectedEof);
+    assert_eq!(c.sgx_read_buf_exact(buf.unfilled()).unwrap_err().kind(), io::ErrorKind::UnexpectedEof);
 
     let mut c = Cursor::new(&b"123456789"[..]);
-    c.read_buf_exact(buf.unfilled()).unwrap();
+    c.sgx_read_buf_exact(buf.unfilled()).unwrap();
     assert_eq!(buf.filled(), b"1234");
 
     buf.clear();
 
-    c.read_buf_exact(buf.unfilled()).unwrap();
+    c.sgx_read_buf_exact(buf.unfilled()).unwrap();
     assert_eq!(buf.filled(), b"5678");
 
     buf.clear();
 
-    assert_eq!(c.read_buf_exact(buf.unfilled()).unwrap_err().kind(), io::ErrorKind::UnexpectedEof);
+    assert_eq!(c.sgx_read_buf_exact(buf.unfilled()).unwrap_err().kind(), io::ErrorKind::UnexpectedEof);
 }
 
 #[test_case]
@@ -626,6 +626,6 @@ fn bench_take_read_buf(b: &mut Bencher) {
 
         let mut buf: BorrowedBuf<'_, u8> = buf.into();
 
-        [255; 128].take(64).read_buf(buf.unfilled()).unwrap();
+        [255; 128].take(64).sgx_read_buf(buf.unfilled()).unwrap();
     });
 }

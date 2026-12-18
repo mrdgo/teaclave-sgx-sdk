@@ -191,7 +191,7 @@ impl Socket {
         let ret = cvt_ocall(unsafe {
             libc::recv(
                 self.as_raw_fd(),
-                MaybeUninit::slice_assume_init_mut(buf.as_mut()),
+                buf.as_mut().assume_init_mut(),
                 flags,
             )
         })?;
@@ -213,7 +213,7 @@ impl Socket {
         Ok(buf.len())
     }
 
-    pub fn read_buf(&self, buf: BorrowedCursor<'_, u8>) -> io::Result<()> {
+    pub fn sgx_read_buf(&self, buf: BorrowedCursor<'_, u8>) -> io::Result<()> {
         self.recv_with_flags(buf, 0)
     }
 

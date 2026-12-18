@@ -42,8 +42,8 @@ impl AnonPipe {
         self.0.read(buf)
     }
 
-    pub fn read_buf(&self, buf: BorrowedCursor<'_, u8>) -> io::Result<()> {
-        self.0.read_buf(buf)
+    pub fn sgx_read_buf(&self, buf: BorrowedCursor<'_, u8>) -> io::Result<()> {
+        self.0.sgx_read_buf(buf)
     }
 
     pub fn read_vectored(&self, bufs: &mut [IoSliceMut<'_>]) -> io::Result<usize> {

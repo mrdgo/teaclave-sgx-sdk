@@ -455,8 +455,8 @@ impl File {
         self.0.read_at(buf, offset)
     }
 
-    pub fn read_buf(&self, cursor: BorrowedCursor<'_, u8>) -> io::Result<()> {
-        self.0.read_buf(cursor)
+    pub fn sgx_read_buf(&self, cursor: BorrowedCursor<'_, u8>) -> io::Result<()> {
+        self.0.sgx_read_buf(cursor)
     }
 
     pub fn read_vectored_at(&self, bufs: &mut [IoSliceMut<'_>], offset: u64) -> io::Result<usize> {

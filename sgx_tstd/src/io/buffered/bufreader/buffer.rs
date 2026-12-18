@@ -38,7 +38,7 @@ pub struct Buffer {
     // initialized with bytes from a read.
     filled: usize,
     // Whether `buf` has been fully initialized. We track this so that we can accurately tell
-    // `read_buf` whether the bytes of buf are initialized, to bypass as much of its defensive
+    // `sgx_read_buf` whether the bytes of buf are initialized, to bypass as much of its defensive
     // initialization as possible. Omitting this is a huge perf regression for `Read` impls
     // that do not fill the buffer.
     initialized: bool,
@@ -130,7 +130,7 @@ impl Buffer {
                 unsafe { buf.set_init() };
             }
 
-            reader.read_buf(buf.unfilled())?;
+            reader.sgx_read_buf(buf.unfilled())?;
 
             self.pos = 0;
             self.filled = buf.len();

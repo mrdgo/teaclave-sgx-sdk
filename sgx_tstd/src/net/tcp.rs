@@ -610,8 +610,8 @@ impl Read for TcpStream {
         self.0.read(buf)
     }
 
-    fn read_buf(&mut self, buf: BorrowedCursor<'_, u8>) -> io::Result<()> {
-        self.0.read_buf(buf)
+    fn sgx_read_buf(&mut self, buf: BorrowedCursor<'_, u8>) -> io::Result<()> {
+        self.0.sgx_read_buf(buf)
     }
 
     fn read_vectored(&mut self, bufs: &mut [IoSliceMut<'_>]) -> io::Result<usize> {
@@ -648,8 +648,8 @@ impl Read for &TcpStream {
         self.0.read(buf)
     }
 
-    fn read_buf(&mut self, buf: BorrowedCursor<'_, u8>) -> io::Result<()> {
-        self.0.read_buf(buf)
+    fn sgx_read_buf(&mut self, buf: BorrowedCursor<'_, u8>) -> io::Result<()> {
+        self.0.sgx_read_buf(buf)
     }
 
     fn read_vectored(&mut self, bufs: &mut [IoSliceMut<'_>]) -> io::Result<usize> {

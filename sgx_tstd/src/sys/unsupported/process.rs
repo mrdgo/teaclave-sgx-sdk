@@ -29,7 +29,8 @@ use crate::sys::unsupported::pipe::AnonPipe;
 use crate::sys::unsupported::{unsupported, unsupported_err};
 use crate::sys_common::IntoInner;
 use crate::sys_common::process::{CommandEnv, CommandEnvs};
-use core::ffi::NonZero_c_int;
+#[allow(non_camel_case_types)]
+type NonZero_c_int = core::num::NonZero<core::ffi::c_int>;
 
 use sgx_oc as libc;
 use libc::{c_int, gid_t, pid_t, uid_t};

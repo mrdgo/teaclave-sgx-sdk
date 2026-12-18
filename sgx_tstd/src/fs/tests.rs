@@ -87,10 +87,10 @@ fn file_test_io_smoke_test() {
     }
     {
         let mut read_stream = check!(File::open(filename));
-        let mut read_buf = [0; 1028];
-        let read_str = match check!(read_stream.read(&mut read_buf)) {
+        let mut sgx_read_buf = [0; 1028];
+        let read_str = match check!(read_stream.read(&mut sgx_read_buf)) {
             0 => panic!("shouldn't happen"),
-            n => str::from_utf8(&read_buf[..n]).unwrap().to_string(),
+            n => str::from_utf8(&sgx_read_buf[..n]).unwrap().to_string(),
         };
         assert_eq!(read_str, message);
     }
@@ -129,12 +129,12 @@ fn file_test_io_non_positional_read() {
     {
         let mut read_stream = check!(File::open(filename));
         {
-            let read_buf = &mut read_mem[0..4];
-            check!(read_stream.read(read_buf));
+            let sgx_read_buf = &mut read_mem[0..4];
+            check!(read_stream.read(sgx_read_buf));
         }
         {
-            let read_buf = &mut read_mem[4..8];
-            check!(read_stream.read(read_buf));
+            let sgx_read_buf = &mut read_mem[4..8];
+            check!(read_stream.read(sgx_read_buf));
         }
     }
     check!(fs::remove_file(filename));
@@ -322,9 +322,9 @@ fn file_test_read_buf() {
     let mut buf: [MaybeUninit<u8>; 128] = [const { MaybeUninit::uninit() }; 128];
     let mut buf = BorrowedBuf::from(buf.as_mut_slice());
     let mut file = check!(File::open(filename));
-    check!(file.read_buf(buf.unfilled()));
+    check!(file.sgx_read_buf(buf.unfilled()));
     assert_eq!(buf.filled(), &[1, 2, 3, 4]);
-    // File::read_buf should omit buffer initialization.
+    // File::sgx_read_buf should omit buffer initialization.
     assert!(!buf.is_init());
 
     check!(fs::remove_file(filename));

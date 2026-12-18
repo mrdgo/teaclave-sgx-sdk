@@ -434,15 +434,15 @@ pub(crate) fn default_read_to_end<R: Read + ?Sized>(
             let len = cmp::min(spare.len(), size);
             spare = &mut spare[..len]
         }
-        let mut read_buf: BorrowedBuf<'_, u8> = spare.into();
+        let mut sgx_read_buf: BorrowedBuf<'_, u8> = spare.into();
 
         if initialized {
             // SAFETY: These bytes were initialized but not filled in the previous loop
-            unsafe { read_buf.set_init() };
+            unsafe { sgx_read_buf.set_init() };
         }
 
-        let mut cursor = read_buf.unfilled();
-        match r.read_buf(cursor.reborrow()) {
+        let mut cursor = sgx_read_buf.unfilled();
+        match r.sgx_read_buf(cursor.reborrow()) {
             Ok(()) => {}
             Err(e) if e.is_interrupted() => continue,
             Err(e) => return Err(e),
@@ -457,7 +457,7 @@ pub(crate) fn default_read_to_end<R: Read + ?Sized>(
 
         // SAFETY: BorrowedBuf's invariants mean this much memory is initialized.
         unsafe {
-            let new_len = read_buf.filled().len() + buf.len();
+            let new_len = sgx_read_buf.filled().len() + buf.len();
             buf.set_len(new_len);
         }
 
@@ -872,7 +872,12 @@ pub trait Read {
     /// with uninitialized buffers. The new data will be appended to any existing contents of `buf`.
     ///
     /// The default implementation delegates to `read`.
-    fn read_buf(&mut self, buf: BorrowedCursor<'_, u8>) -> Result<()> {
+    ///
+    /// `read_buf` in std, where it is unstable, so a crate's own `read_buf`
+    /// method (tokio-io 0.1's `AsyncRead::read_buf`, on a `Read` subtrait)
+    /// wins over it. This crate has no stability attributes: under the std
+    /// name both would be candidates, and the call ambiguous (E0034).
+    fn sgx_read_buf(&mut self, buf: BorrowedCursor<'_, u8>) -> Result<()> {
         default_read_buf(|b| self.read(b), buf)
     }
 
@@ -894,10 +899,10 @@ pub trait Read {
     /// returns.
     ///
     /// If this function returns an error, all bytes read will be appended to `cursor`.
-    fn read_buf_exact(&mut self, mut cursor: BorrowedCursor<'_, u8>) -> Result<()> {
+    fn sgx_read_buf_exact(&mut self, mut cursor: BorrowedCursor<'_, u8>) -> Result<()> {
         while cursor.capacity() > 0 {
             let prev_written = cursor.written();
-            match self.read_buf(cursor.reborrow()) {
+            match self.sgx_read_buf(cursor.reborrow()) {
                 Ok(()) => {}
                 Err(e) if e.is_interrupted() => continue,
                 Err(e) => return Err(e),
@@ -2609,7 +2614,7 @@ impl<T: Read> Read for Take<T> {
         Ok(n)
     }
 
-    fn read_buf(&mut self, mut buf: BorrowedCursor<'_, u8>) -> Result<()> {
+    fn sgx_read_buf(&mut self, mut buf: BorrowedCursor<'_, u8>) -> Result<()> {
         // Don't call into inner reader at all at EOF because it may still block
         if self.limit == 0 {
             return Ok(());
@@ -2633,7 +2638,7 @@ impl<T: Read> Read for Take<T> {
             }
 
             let mut cursor = sliced_buf.unfilled();
-            let result = self.inner.read_buf(cursor.reborrow());
+            let result = self.inner.sgx_read_buf(cursor.reborrow());
 
             let should_init = cursor.is_init();
             let filled = sliced_buf.len();
@@ -2646,7 +2651,7 @@ impl<T: Read> Read for Take<T> {
                 // SAFETY: no uninit data is written
                 let uninit = unsafe { &mut buf.as_mut()[limit..] };
                 uninit.fill(crate::mem::MaybeUninit::new(0));
-                // SAFETY: all bytes that were not initialized by `T::read_buf`
+                // SAFETY: all bytes that were not initialized by `T::sgx_read_buf`
                 // have just been written to.
                 unsafe { buf.set_init() };
             }
@@ -2661,7 +2666,7 @@ impl<T: Read> Read for Take<T> {
             result?;
         } else {
             let written = buf.written();
-            self.inner.read_buf(buf.reborrow())?;
+            self.inner.sgx_read_buf(buf.reborrow())?;
             self.limit -= (buf.written() - written) as u64;
         }
 

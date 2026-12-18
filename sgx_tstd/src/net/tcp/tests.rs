@@ -314,7 +314,7 @@ fn partial_read() {
 }
 
 #[test_case]
-fn read_buf() {
+fn sgx_read_buf() {
     each_ip(&mut |addr| {
         let srv = t!(TcpListener::bind(addr));
         let t = thread::spawn(move || {
@@ -325,10 +325,10 @@ fn read_buf() {
         let mut s = t!(srv.accept()).0;
         let mut buf: [MaybeUninit<u8>; 128] = [const { MaybeUninit::uninit() }; 128];
         let mut buf = BorrowedBuf::from(buf.as_mut_slice());
-        t!(s.read_buf(buf.unfilled()));
+        t!(s.sgx_read_buf(buf.unfilled()));
         assert_eq!(buf.filled(), &[1, 2, 3, 4]);
 
-        // TcpStream::read_buf should omit buffer initialization.
+        // TcpStream::sgx_read_buf should omit buffer initialization.
         assert!(!buf.is_init());
 
         t.join().ok().expect("thread panicked");

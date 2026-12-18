@@ -90,10 +90,10 @@ where
     R: Read,
     W: Write,
 {
-    let read_buf = BufferedReaderSpec::buffer_size(reader);
+    let sgx_read_buf = BufferedReaderSpec::buffer_size(reader);
     let write_buf = BufferedWriterSpec::buffer_size(writer);
 
-    if read_buf >= DEFAULT_BUF_SIZE && read_buf >= write_buf {
+    if sgx_read_buf >= DEFAULT_BUF_SIZE && sgx_read_buf >= write_buf {
         return BufferedReaderSpec::copy_to(reader, writer);
     }
 
@@ -229,17 +229,17 @@ impl<I: Write + ?Sized> BufferedWriterSpec for BufWriter<I> {
 
         loop {
             let buf = self.buffer_mut();
-            let mut read_buf: BorrowedBuf<'_, u8> = buf.spare_capacity_mut().into();
+            let mut sgx_read_buf: BorrowedBuf<'_, u8> = buf.spare_capacity_mut().into();
 
             if init {
                 // SAFETY: init is only true if the spare capacity was fully initialized
                 // in the previous iteration.
-                unsafe { read_buf.set_init() };
+                unsafe { sgx_read_buf.set_init() };
             }
 
-            if read_buf.capacity() >= DEFAULT_BUF_SIZE {
-                let mut cursor = read_buf.unfilled();
-                match reader.read_buf(cursor.reborrow()) {
+            if sgx_read_buf.capacity() >= DEFAULT_BUF_SIZE {
+                let mut cursor = sgx_read_buf.unfilled();
+                match reader.sgx_read_buf(cursor.reborrow()) {
                     Ok(()) => {
                         let bytes_read = cursor.written();
 
@@ -247,7 +247,7 @@ impl<I: Write + ?Sized> BufferedWriterSpec for BufWriter<I> {
                             return Ok(len);
                         }
 
-                        init = read_buf.is_init();
+                        init = sgx_read_buf.is_init();
                         len += bytes_read as u64;
 
                         // SAFETY: BorrowedBuf guarantees all of its filled bytes are init
@@ -286,7 +286,7 @@ impl<A: Allocator> BufferedWriterSpec for Vec<u8, A> {
         }
 
         // don't immediately offer the vec's whole spare capacity, otherwise
-        // we might have to fully initialize it if the reader doesn't have a custom read_buf() impl
+        // we might have to fully initialize it if the reader doesn't have a custom sgx_read_buf() impl
         let mut max_read_size = DEFAULT_BUF_SIZE;
 
         loop {
@@ -302,7 +302,7 @@ impl<A: Allocator> BufferedWriterSpec for Vec<u8, A> {
                     // in the previous iteration.
                     unsafe { buf.set_init() };
                 }
-                match reader.read_buf(buf.unfilled()) {
+                match reader.sgx_read_buf(buf.unfilled()) {
                     Ok(()) => {
                         let bytes_read = buf.len();
 
@@ -350,7 +350,7 @@ fn stack_buffer_copy<R: Read + ?Sized, W: Write + ?Sized>(
     let mut len = 0;
 
     loop {
-        match reader.read_buf(buf.unfilled()) {
+        match reader.sgx_read_buf(buf.unfilled()) {
             Ok(()) => {}
             Err(e) if e.is_interrupted() => continue,
             Err(e) => return Err(e),

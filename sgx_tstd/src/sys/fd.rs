@@ -60,7 +60,7 @@ impl FileDesc {
         cvt_ocall(unsafe { libc::pread64(self.as_raw_fd(), buf, offset as _) })
     }
 
-    pub fn read_buf(&self, mut cursor: BorrowedCursor<'_, u8>) -> io::Result<()> {
+    pub fn sgx_read_buf(&self, mut cursor: BorrowedCursor<'_, u8>) -> io::Result<()> {
         let ret = cvt_ocall(unsafe {
             libc::read(self.as_raw_fd(), cursor.as_mut().assume_init_mut())
         })?;
@@ -149,8 +149,8 @@ impl<'a> Read for &'a FileDesc {
         (**self).read(buf)
     }
 
-    fn read_buf(&mut self, cursor: BorrowedCursor<'_, u8>) -> io::Result<()> {
-        (**self).read_buf(cursor)
+    fn sgx_read_buf(&mut self, cursor: BorrowedCursor<'_, u8>) -> io::Result<()> {
+        (**self).sgx_read_buf(cursor)
     }
 
     fn read_vectored(&mut self, bufs: &mut [IoSliceMut<'_>]) -> io::Result<usize> {
